@@ -1,0 +1,27 @@
+name: Build website
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source
+        run: unzip -q crestonic-business-source.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: crestonic-business
+        run: npm install
+      - name: Build
+        working-directory: crestonic-business
+        run: npx vite build
+        env:
+          VITE_SUPABASE_URL: https://wworzxbxjxjnmutezaeo.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-files-for-cpanel
+          path: crestonic-business/dist/
+          include-hidden-files: true
